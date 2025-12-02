@@ -1,0 +1,1037 @@
+-- Xeno Roblox GUI with Fly, Noclip, and ESP
+-- Created for educational purposes only
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+
+-- Variables
+local flyEnabled = false
+local noclipEnabled = false
+local espEnabled = false
+local flySpeed = 50
+local flyConnection
+local noclipConnection
+local espConnections = {}
+local espBoxes = {}
+
+-- Create GUI
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local FlyButton = Instance.new("TextButton")
+local NoclipButton = Instance.new("TextButton")
+local ESPButton = Instance.new("TextButton")
+local SpeedLabel = Instance.new("TextLabel")
+local SliderBackground = Instance.new("Frame")
+local SliderFill = Instance.new("Frame")
+local SliderButton = Instance.new("TextButton")
+local CloseButton = Instance.new("TextButton")
+
+-- GUI Properties
+ScreenGui.Name = "XenoGUI"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.Parent = LocalPlayer:WaitForChild("PlayerGui")
+
+-- Main Frame
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.5, -150, 0.5, -150)
+MainFrame.Size = UDim2.new(0, 300, 0, 320)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+-- Add rounded corners
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 8)
+UICorner.Parent = MainFrame
+
+-- Title
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+Title.BorderSizePixel = 0
+Title.Size = UDim2.new(1, 0, 0, 35)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "BENZBUNZ"
+Title.TextColor3 = Color3.fromRGB(0, 255, 255)
+Title.TextSize = 18
+
+local TitleCorner = Instance.new("UICorner")
+TitleCorner.CornerRadius = UDim.new(0, 8)
+TitleCorner.Parent = Title
+
+-- Tab Container
+local TabContainer = Instance.new("Frame")
+TabContainer.Name = "TabContainer"
+TabContainer.Parent = MainFrame
+TabContainer.BackgroundTransparency = 1
+TabContainer.Position = UDim2.new(0, 0, 0, 35)
+TabContainer.Size = UDim2.new(1, 0, 0, 30)
+
+-- Main Tab Button
+local MainTabButton = Instance.new("TextButton")
+MainTabButton.Name = "MainTabButton"
+MainTabButton.Parent = TabContainer
+MainTabButton.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+MainTabButton.BorderSizePixel = 0
+MainTabButton.Position = UDim2.new(0, 0, 0, 0)
+MainTabButton.Size = UDim2.new(0.333, 0, 1, 0)
+MainTabButton.Font = Enum.Font.GothamBold
+MainTabButton.Text = "MAIN"
+MainTabButton.TextColor3 = Color3.fromRGB(30, 30, 30)
+MainTabButton.TextSize = 14
+
+-- Aimbot Tab Button
+local AimbotTabButton = Instance.new("TextButton")
+AimbotTabButton.Name = "AimbotTabButton"
+AimbotTabButton.Parent = TabContainer
+AimbotTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+AimbotTabButton.BorderSizePixel = 0
+AimbotTabButton.Position = UDim2.new(0.333, 0, 0, 0)
+AimbotTabButton.Size = UDim2.new(0.334, 0, 1, 0)
+AimbotTabButton.Font = Enum.Font.GothamBold
+AimbotTabButton.Text = "AIMBOT"
+AimbotTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+AimbotTabButton.TextSize = 14
+
+-- Stats Tab Button
+local StatsTabButton = Instance.new("TextButton")
+StatsTabButton.Name = "StatsTabButton"
+StatsTabButton.Parent = TabContainer
+StatsTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+StatsTabButton.BorderSizePixel = 0
+StatsTabButton.Position = UDim2.new(0.667, 0, 0, 0)
+StatsTabButton.Size = UDim2.new(0.333, 0, 1, 0)
+StatsTabButton.Font = Enum.Font.GothamBold
+StatsTabButton.Text = "STATS"
+StatsTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+StatsTabButton.TextSize = 14
+
+-- Main Content Frame
+local MainContent = Instance.new("Frame")
+MainContent.Name = "MainContent"
+MainContent.Parent = MainFrame
+MainContent.BackgroundTransparency = 1
+MainContent.Position = UDim2.new(0, 0, 0, 65)
+MainContent.Size = UDim2.new(1, 0, 1, -65)
+MainContent.Visible = true
+
+-- Aimbot Content Frame
+local AimbotContent = Instance.new("Frame")
+AimbotContent.Name = "AimbotContent"
+AimbotContent.Parent = MainFrame
+AimbotContent.BackgroundTransparency = 1
+AimbotContent.Position = UDim2.new(0, 0, 0, 65)
+AimbotContent.Size = UDim2.new(1, 0, 1, -65)
+AimbotContent.Visible = false
+
+-- Stats Content Frame
+local StatsContent = Instance.new("Frame")
+StatsContent.Name = "StatsContent"
+StatsContent.Parent = MainFrame
+StatsContent.BackgroundTransparency = 1
+StatsContent.Position = UDim2.new(0, 0, 0, 65)
+StatsContent.Size = UDim2.new(1, 0, 1, -65)
+StatsContent.Visible = false
+
+-- Fly Button
+FlyButton.Name = "FlyButton"
+FlyButton.Parent = MainContent
+FlyButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+FlyButton.BorderSizePixel = 0
+FlyButton.Position = UDim2.new(0.1, 0, 0.05, 0)
+FlyButton.Size = UDim2.new(0.8, 0, 0, 30)
+FlyButton.Font = Enum.Font.Gotham
+FlyButton.Text = "Fly: OFF"
+FlyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+FlyButton.TextSize = 14
+
+local FlyCorner = Instance.new("UICorner")
+FlyCorner.CornerRadius = UDim.new(0, 6)
+FlyCorner.Parent = FlyButton
+
+-- Noclip Button
+NoclipButton.Name = "NoclipButton"
+NoclipButton.Parent = MainContent
+NoclipButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+NoclipButton.BorderSizePixel = 0
+NoclipButton.Position = UDim2.new(0.1, 0, 0.22, 0)
+NoclipButton.Size = UDim2.new(0.8, 0, 0, 30)
+NoclipButton.Font = Enum.Font.Gotham
+NoclipButton.Text = "Noclip: OFF"
+NoclipButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+NoclipButton.TextSize = 14
+
+local NoclipCorner = Instance.new("UICorner")
+NoclipCorner.CornerRadius = UDim.new(0, 6)
+NoclipCorner.Parent = NoclipButton
+
+-- ESP Button
+ESPButton.Name = "ESPButton"
+ESPButton.Parent = MainContent
+ESPButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+ESPButton.BorderSizePixel = 0
+ESPButton.Position = UDim2.new(0.1, 0, 0.39, 0)
+ESPButton.Size = UDim2.new(0.8, 0, 0, 30)
+ESPButton.Font = Enum.Font.Gotham
+ESPButton.Text = "ESP: OFF"
+ESPButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ESPButton.TextSize = 14
+
+local ESPCorner = Instance.new("UICorner")
+ESPCorner.CornerRadius = UDim.new(0, 6)
+ESPCorner.Parent = ESPButton
+
+-- Speed Label
+SpeedLabel.Name = "SpeedLabel"
+SpeedLabel.Parent = MainContent
+SpeedLabel.BackgroundTransparency = 1
+SpeedLabel.Position = UDim2.new(0.1, 0, 0.58, 0)
+SpeedLabel.Size = UDim2.new(0.8, 0, 0, 20)
+SpeedLabel.Font = Enum.Font.Gotham
+SpeedLabel.Text = "Fly Speed: 50"
+SpeedLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+SpeedLabel.TextSize = 12
+
+-- Slider Background
+SliderBackground.Name = "SliderBackground"
+SliderBackground.Parent = MainContent
+SliderBackground.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+SliderBackground.BorderSizePixel = 0
+SliderBackground.Position = UDim2.new(0.1, 0, 0.7, 0)
+SliderBackground.Size = UDim2.new(0.8, 0, 0, 8)
+
+local SliderBGCorner = Instance.new("UICorner")
+SliderBGCorner.CornerRadius = UDim.new(1, 0)
+SliderBGCorner.Parent = SliderBackground
+
+-- Slider Fill
+SliderFill.Name = "SliderFill"
+SliderFill.Parent = SliderBackground
+SliderFill.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+SliderFill.BorderSizePixel = 0
+SliderFill.Size = UDim2.new(0.21, 0, 1, 0)
+
+local SliderFillCorner = Instance.new("UICorner")
+SliderFillCorner.CornerRadius = UDim.new(1, 0)
+SliderFillCorner.Parent = SliderFill
+
+-- Slider Button
+SliderButton.Name = "SliderButton"
+SliderButton.Parent = MainContent
+SliderButton.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+SliderButton.BorderSizePixel = 0
+SliderButton.Position = UDim2.new(0.1 + (0.8 * 0.21), -8, 0.7, -6)
+SliderButton.Size = UDim2.new(0, 20, 0, 20)
+SliderButton.Text = ""
+SliderButton.AutoButtonColor = false
+
+local SliderButtonCorner = Instance.new("UICorner")
+SliderButtonCorner.CornerRadius = UDim.new(1, 0)
+SliderButtonCorner.Parent = SliderButton
+
+-- Stats Content Elements
+local FPSLabel = Instance.new("TextLabel")
+FPSLabel.Name = "FPSLabel"
+FPSLabel.Parent = StatsContent
+FPSLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+FPSLabel.BorderSizePixel = 0
+FPSLabel.Position = UDim2.new(0.1, 0, 0.05, 0)
+FPSLabel.Size = UDim2.new(0.8, 0, 0, 50)
+FPSLabel.Font = Enum.Font.GothamBold
+FPSLabel.Text = "FPS: 60"
+FPSLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+FPSLabel.TextSize = 24
+
+local FPSCorner = Instance.new("UICorner")
+FPSCorner.CornerRadius = UDim.new(0, 8)
+FPSCorner.Parent = FPSLabel
+
+local PingLabel = Instance.new("TextLabel")
+PingLabel.Name = "PingLabel"
+PingLabel.Parent = StatsContent
+PingLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+PingLabel.BorderSizePixel = 0
+PingLabel.Position = UDim2.new(0.1, 0, 0.3, 0)
+PingLabel.Size = UDim2.new(0.8, 0, 0, 50)
+PingLabel.Font = Enum.Font.GothamBold
+PingLabel.Text = "PING: 0ms"
+PingLabel.TextColor3 = Color3.fromRGB(0, 255, 255)
+PingLabel.TextSize = 24
+
+local PingCorner = Instance.new("UICorner")
+PingCorner.CornerRadius = UDim.new(0, 8)
+PingCorner.Parent = PingLabel
+
+local GameLabel = Instance.new("TextLabel")
+GameLabel.Name = "GameLabel"
+GameLabel.Parent = StatsContent
+GameLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+GameLabel.BorderSizePixel = 0
+GameLabel.Position = UDim2.new(0.1, 0, 0.55, 0)
+GameLabel.Size = UDim2.new(0.8, 0, 0, 70)
+GameLabel.Font = Enum.Font.Gotham
+GameLabel.Text = "GAME: Loading..."
+GameLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+GameLabel.TextSize = 14
+GameLabel.TextWrapped = true
+GameLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+local GameCorner = Instance.new("UICorner")
+GameCorner.CornerRadius = UDim.new(0, 8)
+GameCorner.Parent = GameLabel
+
+-- Add padding to game label
+local GamePadding = Instance.new("UIPadding")
+GamePadding.PaddingTop = UDim.new(0, 10)
+GamePadding.PaddingBottom = UDim.new(0, 10)
+GamePadding.PaddingLeft = UDim.new(0, 10)
+GamePadding.PaddingRight = UDim.new(0, 10)
+GamePadding.Parent = GameLabel
+
+-- Aimbot Content Elements
+local AimbotButton = Instance.new("TextButton")
+AimbotButton.Name = "AimbotButton"
+AimbotButton.Parent = AimbotContent
+AimbotButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+AimbotButton.BorderSizePixel = 0
+AimbotButton.Position = UDim2.new(0.1, 0, 0.05, 0)
+AimbotButton.Size = UDim2.new(0.8, 0, 0, 35)
+AimbotButton.Font = Enum.Font.Gotham
+AimbotButton.Text = "Aimbot: OFF"
+AimbotButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+AimbotButton.TextSize = 14
+
+local AimbotButtonCorner = Instance.new("UICorner")
+AimbotButtonCorner.CornerRadius = UDim.new(0, 6)
+AimbotButtonCorner.Parent = AimbotButton
+
+local TeamCheckButton = Instance.new("TextButton")
+TeamCheckButton.Name = "TeamCheckButton"
+TeamCheckButton.Parent = AimbotContent
+TeamCheckButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+TeamCheckButton.BorderSizePixel = 0
+TeamCheckButton.Position = UDim2.new(0.1, 0, 0.22, 0)
+TeamCheckButton.Size = UDim2.new(0.8, 0, 0, 35)
+TeamCheckButton.Font = Enum.Font.Gotham
+TeamCheckButton.Text = "Team Check: ON"
+TeamCheckButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+TeamCheckButton.TextSize = 14
+
+local TeamCheckCorner = Instance.new("UICorner")
+TeamCheckCorner.CornerRadius = UDim.new(0, 6)
+TeamCheckCorner.Parent = TeamCheckButton
+
+local AimbotKeyLabel = Instance.new("TextLabel")
+AimbotKeyLabel.Name = "AimbotKeyLabel"
+AimbotKeyLabel.Parent = AimbotContent
+AimbotKeyLabel.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+AimbotKeyLabel.BorderSizePixel = 0
+AimbotKeyLabel.Position = UDim2.new(0.1, 0, 0.42, 0)
+AimbotKeyLabel.Size = UDim2.new(0.8, 0, 0, 50)
+AimbotKeyLabel.Font = Enum.Font.GothamBold
+AimbotKeyLabel.Text = "Toggle Key: NONE"
+AimbotKeyLabel.TextColor3 = Color3.fromRGB(0, 255, 255)
+AimbotKeyLabel.TextSize = 16
+
+local AimbotKeyCorner = Instance.new("UICorner")
+AimbotKeyCorner.CornerRadius = UDim.new(0, 8)
+AimbotKeyCorner.Parent = AimbotKeyLabel
+
+local ChangeKeyButton = Instance.new("TextButton")
+ChangeKeyButton.Name = "ChangeKeyButton"
+ChangeKeyButton.Parent = AimbotContent
+ChangeKeyButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+ChangeKeyButton.BorderSizePixel = 0
+ChangeKeyButton.Position = UDim2.new(0.1, 0, 0.62, 0)
+ChangeKeyButton.Size = UDim2.new(0.8, 0, 0, 30)
+ChangeKeyButton.Font = Enum.Font.Gotham
+ChangeKeyButton.Text = "Change Toggle Key"
+ChangeKeyButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ChangeKeyButton.TextSize = 14
+
+local ChangeKeyCorner = Instance.new("UICorner")
+ChangeKeyCorner.CornerRadius = UDim.new(0, 6)
+ChangeKeyCorner.Parent = ChangeKeyButton
+
+local AimbotInfo = Instance.new("TextLabel")
+AimbotInfo.Name = "AimbotInfo"
+AimbotInfo.Parent = AimbotContent
+AimbotInfo.BackgroundTransparency = 1
+AimbotInfo.Position = UDim2.new(0.1, 0, 0.78, 0)
+AimbotInfo.Size = UDim2.new(0.8, 0, 0, 40)
+AimbotInfo.Font = Enum.Font.Gotham
+AimbotInfo.Text = "Press your toggle key once to turn aimbot on, press again to turn it off."
+AimbotInfo.TextColor3 = Color3.fromRGB(150, 150, 150)
+AimbotInfo.TextSize = 11
+AimbotInfo.TextWrapped = true
+AimbotInfo.TextYAlignment = Enum.TextYAlignment.Top
+
+-- Close Button
+CloseButton.Name = "CloseButton"
+CloseButton.Parent = MainFrame
+CloseButton.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+CloseButton.BorderSizePixel = 0
+CloseButton.Position = UDim2.new(1, -30, 0, 7)
+CloseButton.Size = UDim2.new(0, 23, 0, 23)
+CloseButton.Font = Enum.Font.GothamBold
+CloseButton.Text = "X"
+CloseButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseButton.TextSize = 14
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(1, 0)
+CloseCorner.Parent = CloseButton
+
+-- Fly Function
+local function toggleFly()
+    flyEnabled = not flyEnabled
+    
+    if flyEnabled then
+        FlyButton.Text = "Fly: ON"
+        FlyButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+        
+        local character = LocalPlayer.Character
+        if not character then return end
+        local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+        if not humanoidRootPart then return end
+        
+        local bodyVelocity = Instance.new("BodyVelocity")
+        bodyVelocity.Name = "FlyVelocity"
+        bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+        bodyVelocity.MaxForce = Vector3.new(9e4, 9e4, 9e4)
+        bodyVelocity.Parent = humanoidRootPart
+        
+        flyConnection = RunService.Heartbeat:Connect(function()
+            if not flyEnabled then return end
+            
+            local camera = workspace.CurrentCamera
+            local moveDirection = Vector3.new(0, 0, 0)
+            
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                moveDirection = moveDirection + camera.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                moveDirection = moveDirection - camera.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                moveDirection = moveDirection - camera.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                moveDirection = moveDirection + camera.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                moveDirection = moveDirection + Vector3.new(0, 1, 0)
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                moveDirection = moveDirection - Vector3.new(0, 1, 0)
+            end
+            
+            if moveDirection.Magnitude > 0 then
+                bodyVelocity.Velocity = moveDirection.Unit * flySpeed
+            else
+                bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+            end
+        end)
+    else
+        FlyButton.Text = "Fly: OFF"
+        FlyButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        
+        if flyConnection then
+            flyConnection:Disconnect()
+        end
+        
+        local character = LocalPlayer.Character
+        if character then
+            local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+            if humanoidRootPart then
+                local bodyVelocity = humanoidRootPart:FindFirstChild("FlyVelocity")
+                if bodyVelocity then
+                    bodyVelocity:Destroy()
+                end
+            end
+        end
+    end
+end
+
+-- Noclip Function
+local function toggleNoclip()
+    noclipEnabled = not noclipEnabled
+    
+    if noclipEnabled then
+        NoclipButton.Text = "Noclip: ON"
+        NoclipButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+        
+        noclipConnection = RunService.Stepped:Connect(function()
+            if not noclipEnabled then return end
+            
+            local character = LocalPlayer.Character
+            if character then
+                for _, part in pairs(character:GetDescendants()) do
+                    if part:IsA("BasePart") then
+                        part.CanCollide = false
+                    end
+                end
+            end
+        end)
+    else
+        NoclipButton.Text = "Noclip: OFF"
+        NoclipButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        
+        if noclipConnection then
+            noclipConnection:Disconnect()
+        end
+        
+        local character = LocalPlayer.Character
+        if character then
+            for _, part in pairs(character:GetDescendants()) do
+                if part:IsA("BasePart") and part.Name ~= "HumanoidRootPart" then
+                    part.CanCollide = true
+                end
+            end
+        end
+    end
+end
+
+-- ESP Functions
+local function createESP(player)
+    if player == LocalPlayer then return end
+    
+    -- Wait for character
+    local character = player.Character or player.CharacterAdded:Wait()
+    
+    local function setupESP()
+        local humanoidRootPart = character:WaitForChild("HumanoidRootPart", 5)
+        if not humanoidRootPart then return end
+        
+        -- Remove any existing ESP
+        local oldESP = humanoidRootPart:FindFirstChild("ESP_" .. player.Name)
+        if oldESP then oldESP:Destroy() end
+        
+        -- Create BillboardGui
+        local billboardGui = Instance.new("BillboardGui")
+        billboardGui.Name = "ESP_" .. player.Name
+        billboardGui.Adornee = humanoidRootPart
+        billboardGui.AlwaysOnTop = true
+        billboardGui.Size = UDim2.new(5, 0, 7, 0)
+        billboardGui.StudsOffset = Vector3.new(0, 0, 0)
+        billboardGui.Parent = humanoidRootPart
+        
+        -- Create main container
+        local mainContainer = Instance.new("Frame")
+        mainContainer.Name = "MainContainer"
+        mainContainer.Parent = billboardGui
+        mainContainer.Size = UDim2.new(1, 0, 1, 0)
+        mainContainer.Position = UDim2.new(0.5, 0, 0.5, 0)
+        mainContainer.AnchorPoint = Vector2.new(0.5, 0.5)
+        mainContainer.BackgroundTransparency = 1
+        
+        -- Create box frame (sized for player)
+        local boxFrame = Instance.new("Frame")
+        boxFrame.Name = "BoxFrame"
+        boxFrame.Parent = mainContainer
+        boxFrame.Size = UDim2.new(0.6, 0, 0.75, 0)
+        boxFrame.Position = UDim2.new(0.5, 0, 0.35, 0)
+        boxFrame.AnchorPoint = Vector2.new(0.5, 0.5)
+        boxFrame.BackgroundTransparency = 1
+        
+        -- Create red box outline
+        local topLine = Instance.new("Frame")
+        topLine.Name = "Top"
+        topLine.Parent = boxFrame
+        topLine.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        topLine.BorderSizePixel = 0
+        topLine.Size = UDim2.new(1, 0, 0, 3)
+        topLine.Position = UDim2.new(0, 0, 0, 0)
+        
+        local bottomLine = Instance.new("Frame")
+        bottomLine.Name = "Bottom"
+        bottomLine.Parent = boxFrame
+        bottomLine.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        bottomLine.BorderSizePixel = 0
+        bottomLine.Size = UDim2.new(1, 0, 0, 3)
+        bottomLine.Position = UDim2.new(0, 0, 1, -3)
+        
+        local leftLine = Instance.new("Frame")
+        leftLine.Name = "Left"
+        leftLine.Parent = boxFrame
+        leftLine.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        leftLine.BorderSizePixel = 0
+        leftLine.Size = UDim2.new(0, 3, 1, 0)
+        leftLine.Position = UDim2.new(0, 0, 0, 0)
+        
+        local rightLine = Instance.new("Frame")
+        rightLine.Name = "Right"
+        rightLine.Parent = boxFrame
+        rightLine.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+        rightLine.BorderSizePixel = 0
+        rightLine.Size = UDim2.new(0, 3, 1, 0)
+        rightLine.Position = UDim2.new(1, -3, 0, 0)
+        
+        -- Create text container BELOW the box
+        local textContainer = Instance.new("Frame")
+        textContainer.Name = "TextContainer"
+        textContainer.Parent = mainContainer
+        textContainer.Size = UDim2.new(1, 0, 0.15, 0)
+        textContainer.Position = UDim2.new(0.5, 0, 0.78, 0)
+        textContainer.AnchorPoint = Vector2.new(0.5, 0)
+        textContainer.BackgroundTransparency = 1
+        
+        -- Create name label (blue)
+        local nameLabel = Instance.new("TextLabel")
+        nameLabel.Name = "NameLabel"
+        nameLabel.Parent = textContainer
+        nameLabel.Size = UDim2.new(1, 0, 1, 0)
+        nameLabel.Position = UDim2.new(0.5, 0, 0, 0)
+        nameLabel.AnchorPoint = Vector2.new(0.5, 0)
+        nameLabel.BackgroundTransparency = 1
+        nameLabel.Font = Enum.Font.GothamBold
+        nameLabel.TextSize = 14
+        nameLabel.TextColor3 = Color3.fromRGB(0, 120, 255)
+        nameLabel.TextStrokeTransparency = 0
+        nameLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+        nameLabel.Text = player.Name
+        nameLabel.TextScaled = false
+        
+        espBoxes[player] = billboardGui
+        
+        -- Update loop
+        local connection
+        connection = RunService.Heartbeat:Connect(function()
+            if not espEnabled or not billboardGui or not billboardGui.Parent then
+                if connection then connection:Disconnect() end
+                return
+            end
+            
+            local humanoid = character:FindFirstChild("Humanoid")
+            if not humanoid or humanoid.Health <= 0 then
+                billboardGui.Enabled = false
+                return
+            end
+            
+            billboardGui.Enabled = true
+        end)
+        
+        espConnections[player] = connection
+    end
+    
+    setupESP()
+    
+    -- Handle respawn
+    player.CharacterAdded:Connect(function(newChar)
+        if espBoxes[player] then
+            espBoxes[player]:Destroy()
+            espBoxes[player] = nil
+        end
+        if espConnections[player] then
+            espConnections[player]:Disconnect()
+            espConnections[player] = nil
+        end
+        
+        character = newChar
+        wait(0.5)
+        if espEnabled then
+            setupESP()
+        end
+    end)
+end
+
+local function removeESP(player)
+    if espConnections[player] then
+        espConnections[player]:Disconnect()
+        espConnections[player] = nil
+    end
+    
+    if espBoxes[player] then
+        espBoxes[player]:Destroy()
+        espBoxes[player] = nil
+    end
+end
+
+local function toggleESP()
+    espEnabled = not espEnabled
+    
+    if espEnabled then
+        ESPButton.Text = "ESP: ON"
+        ESPButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+        
+        -- Create ESP for all players
+        for _, player in pairs(Players:GetPlayers()) do
+            createESP(player)
+        end
+        
+        -- Handle new players
+        Players.PlayerAdded:Connect(function(player)
+            if espEnabled then
+                createESP(player)
+            end
+        end)
+        
+        -- Handle players leaving
+        Players.PlayerRemoving:Connect(function(player)
+            removeESP(player)
+        end)
+    else
+        ESPButton.Text = "ESP: OFF"
+        ESPButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        
+        -- Remove all ESP
+        for player, _ in pairs(espConnections) do
+            removeESP(player)
+        end
+    end
+end
+
+-- Slider Functionality
+local dragging = false
+local minSpeed = 10
+local maxSpeed = 200
+
+local function updateSlider(inputPosition)
+    local sliderPos = SliderBackground.AbsolutePosition.X
+    local sliderSize = SliderBackground.AbsoluteSize.X
+    
+    local relativeX = math.clamp(inputPosition.X - sliderPos, 0, sliderSize)
+    local percentage = relativeX / sliderSize
+    
+    flySpeed = math.floor(minSpeed + (maxSpeed - minSpeed) * percentage)
+    SpeedLabel.Text = "Fly Speed: " .. flySpeed
+    
+    SliderFill.Size = UDim2.new(percentage, 0, 1, 0)
+    SliderButton.Position = UDim2.new(0.1 + (0.8 * percentage), -8, 0.7, -6)
+end
+
+SliderButton.MouseButton1Down:Connect(function()
+    dragging = true
+end)
+
+UserInputService.InputChanged:Connect(function(input)
+    if dragging and input.UserInputType == Enum.UserInputType.MouseMovement then
+        updateSlider(input.Position)
+    end
+end)
+
+UserInputService.InputEnded:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        dragging = false
+    end
+end)
+
+SliderBackground.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 then
+        updateSlider(input.Position)
+    end
+end)
+
+-- Tab Switching
+local function switchTab(tabName)
+    if tabName == "Main" then
+        MainContent.Visible = true
+        AimbotContent.Visible = false
+        StatsContent.Visible = false
+        MainTabButton.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+        MainTabButton.TextColor3 = Color3.fromRGB(30, 30, 30)
+        AimbotTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        AimbotTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        StatsTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        StatsTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    elseif tabName == "Aimbot" then
+        MainContent.Visible = false
+        AimbotContent.Visible = true
+        StatsContent.Visible = false
+        MainTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        MainTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        AimbotTabButton.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+        AimbotTabButton.TextColor3 = Color3.fromRGB(30, 30, 30)
+        StatsTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        StatsTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+    elseif tabName == "Stats" then
+        MainContent.Visible = false
+        AimbotContent.Visible = false
+        StatsContent.Visible = true
+        MainTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        MainTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        AimbotTabButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        AimbotTabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        StatsTabButton.BackgroundColor3 = Color3.fromRGB(0, 255, 255)
+        StatsTabButton.TextColor3 = Color3.fromRGB(30, 30, 30)
+    end
+end
+
+MainTabButton.MouseButton1Click:Connect(function()
+    switchTab("Main")
+end)
+
+AimbotTabButton.MouseButton1Click:Connect(function()
+    switchTab("Aimbot")
+end)
+
+StatsTabButton.MouseButton1Click:Connect(function()
+    switchTab("Stats")
+end)
+
+-- Stats Update System
+local lastFrameTime = tick()
+local frameCount = 0
+local fps = 60
+
+-- Get game name
+local gameNameSuccess, gameName = pcall(function()
+    return game:GetService("MarketplaceService"):GetProductInfo(game.PlaceId).Name
+end)
+
+if gameNameSuccess then
+    GameLabel.Text = "GAME: " .. gameName
+else
+    GameLabel.Text = "GAME: Unknown"
+end
+
+-- Update FPS
+RunService.RenderStepped:Connect(function()
+    frameCount = frameCount + 1
+    local currentTime = tick()
+    
+    if currentTime - lastFrameTime >= 1 then
+        fps = frameCount
+        FPSLabel.Text = "FPS: " .. fps
+        frameCount = 0
+        lastFrameTime = currentTime
+        
+        -- Update FPS color based on performance
+        if fps >= 50 then
+            FPSLabel.TextColor3 = Color3.fromRGB(0, 255, 0) -- Green
+        elseif fps >= 30 then
+            FPSLabel.TextColor3 = Color3.fromRGB(255, 255, 0) -- Yellow
+        else
+            FPSLabel.TextColor3 = Color3.fromRGB(255, 0, 0) -- Red
+        end
+    end
+end)
+
+-- Update Ping
+spawn(function()
+    while wait(1) do
+        local ping = game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue()
+        PingLabel.Text = "PING: " .. math.floor(ping) .. "ms"
+        
+        -- Update ping color based on latency
+        if ping <= 100 then
+            PingLabel.TextColor3 = Color3.fromRGB(0, 255, 0) -- Green
+        elseif ping <= 200 then
+            PingLabel.TextColor3 = Color3.fromRGB(255, 255, 0) -- Yellow
+        else
+            PingLabel.TextColor3 = Color3.fromRGB(255, 0, 0) -- Red
+        end
+    end
+end)
+
+-- Button Connections
+FlyButton.MouseButton1Click:Connect(toggleFly)
+NoclipButton.MouseButton1Click:Connect(toggleNoclip)
+ESPButton.MouseButton1Click:Connect(toggleESP)
+
+-- Aimbot Variables
+local aimbotEnabled = false
+local aimbotActive = false
+local teamCheck = true
+local aimbotConnection
+local aimbotKey = nil -- The key to toggle aimbot on/off
+local changingKey = false
+local keyToggleConnection
+
+-- Aimbot Functions
+local function getClosestPlayerHead()
+    local closestHead = nil
+    local shortestDistance = math.huge
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            -- Team check
+            if teamCheck and player.Team == LocalPlayer.Team then
+                continue
+            end
+            
+            local humanoid = player.Character:FindFirstChild("Humanoid")
+            local head = player.Character:FindFirstChild("Head")
+            
+            if humanoid and humanoid.Health > 0 and head then
+                if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                    local distance = (head.Position - LocalPlayer.Character.HumanoidRootPart.Position).Magnitude
+                    if distance < shortestDistance then
+                        closestHead = head
+                        shortestDistance = distance
+                    end
+                end
+            end
+        end
+    end
+    
+    return closestHead
+end
+
+local function startAimbot()
+    if aimbotConnection then return end
+    
+    aimbotConnection = RunService.RenderStepped:Connect(function()
+        if aimbotActive then
+            local targetHead = getClosestPlayerHead()
+            
+            if targetHead then
+                local camera = workspace.CurrentCamera
+                -- Instant lock with 0% smoothness
+                camera.CFrame = CFrame.new(camera.CFrame.Position, targetHead.Position)
+            end
+        end
+    end)
+end
+
+local function stopAimbot()
+    if aimbotConnection then
+        aimbotConnection:Disconnect()
+        aimbotConnection = nil
+    end
+end
+
+local function toggleAimbotActive()
+    aimbotActive = not aimbotActive
+    
+    if aimbotActive then
+        AimbotButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+        AimbotButton.Text = "Aimbot: ON (Active)"
+    else
+        AimbotButton.BackgroundColor3 = Color3.fromRGB(255, 150, 0)
+        AimbotButton.Text = "Aimbot: ON (Inactive)"
+    end
+end
+
+local function toggleAimbot()
+    aimbotEnabled = not aimbotEnabled
+    
+    if aimbotEnabled then
+        AimbotButton.Text = "Aimbot: ON (Inactive)"
+        AimbotButton.BackgroundColor3 = Color3.fromRGB(255, 150, 0)
+        
+        startAimbot()
+        
+        -- Setup key toggle listener
+        if keyToggleConnection then
+            keyToggleConnection:Disconnect()
+        end
+        
+        keyToggleConnection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+            if gameProcessed then return end
+            
+            if aimbotKey == nil then return end
+            
+            if aimbotKey == Enum.UserInputType.MouseButton1 then
+                if input.UserInputType == Enum.UserInputType.MouseButton1 then
+                    toggleAimbotActive()
+                end
+            elseif aimbotKey == Enum.UserInputType.MouseButton2 then
+                if input.UserInputType == Enum.UserInputType.MouseButton2 then
+                    toggleAimbotActive()
+                end
+            else
+                if input.KeyCode == aimbotKey then
+                    toggleAimbotActive()
+                end
+            end
+        end)
+    else
+        AimbotButton.Text = "Aimbot: OFF"
+        AimbotButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+        aimbotActive = false
+        
+        stopAimbot()
+        
+        if keyToggleConnection then
+            keyToggleConnection:Disconnect()
+            keyToggleConnection = nil
+        end
+    end
+end
+
+local function updateKeyLabel()
+    if aimbotKey == nil then
+        AimbotKeyLabel.Text = "Toggle Key: NONE"
+    elseif aimbotKey == Enum.UserInputType.MouseButton1 then
+        AimbotKeyLabel.Text = "Toggle Key: Left Mouse"
+    elseif aimbotKey == Enum.UserInputType.MouseButton2 then
+        AimbotKeyLabel.Text = "Toggle Key: Right Mouse"
+    else
+        AimbotKeyLabel.Text = "Toggle Key: " .. aimbotKey.Name
+    end
+end
+
+ChangeKeyButton.MouseButton1Click:Connect(function()
+    if changingKey then return end
+    
+    changingKey = true
+    ChangeKeyButton.Text = "Press any key..."
+    ChangeKeyButton.BackgroundColor3 = Color3.fromRGB(255, 200, 0)
+    
+    local connection
+    connection = UserInputService.InputBegan:Connect(function(input, gameProcessed)
+        if input.UserInputType == Enum.UserInputType.Keyboard or 
+           input.UserInputType == Enum.UserInputType.MouseButton1 or
+           input.UserInputType == Enum.UserInputType.MouseButton2 then
+            
+            -- If ESC is pressed, set to NONE
+            if input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.Backspace then
+                aimbotKey = nil
+            elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+                aimbotKey = Enum.UserInputType.MouseButton1
+            elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
+                aimbotKey = Enum.UserInputType.MouseButton2
+            else
+                aimbotKey = input.KeyCode
+            end
+            
+            updateKeyLabel()
+            ChangeKeyButton.Text = "Change Toggle Key"
+            ChangeKeyButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            changingKey = false
+            connection:Disconnect()
+        end
+    end)
+end)
+
+local function toggleTeamCheck()
+    teamCheck = not teamCheck
+    
+    if teamCheck then
+        TeamCheckButton.Text = "Team Check: ON"
+        TeamCheckButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+    else
+        TeamCheckButton.Text = "Team Check: OFF"
+        TeamCheckButton.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    end
+end
+
+AimbotButton.MouseButton1Click:Connect(toggleAimbot)
+TeamCheckButton.MouseButton1Click:Connect(toggleTeamCheck)
+
+-- Set initial team check color
+TeamCheckButton.BackgroundColor3 = Color3.fromRGB(50, 200, 50)
+
+CloseButton.MouseButton1Click:Connect(function()
+    if flyEnabled then toggleFly() end
+    if noclipEnabled then toggleNoclip() end
+    if espEnabled then toggleESP() end
+    if aimbotEnabled then toggleAimbot() end
+    if keyToggleConnection then keyToggleConnection:Disconnect() end
+    ScreenGui:Destroy()
+end)
+
+-- Character respawn handling
+LocalPlayer.CharacterAdded:Connect(function()
+    if flyEnabled then
+        flyEnabled = false
+        wait(0.5)
+        toggleFly()
+    end
+end)
